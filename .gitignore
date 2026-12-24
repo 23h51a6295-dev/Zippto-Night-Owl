@@ -1,0 +1,38 @@
+# Python virtual environment
+.venv/
+
+# Private raw data and local copies
+data/raw/*
+!data/raw/.gitkeep
+data/raw/private/
+data/raw/*private*
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+credentials.*
+
+# Python cache and temporary files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tmp
+*.temp
+*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# PowerPoint temporary lock files
+~$*.pptx
+
+data/processed/
+data/aggregated/

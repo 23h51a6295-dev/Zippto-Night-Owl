@@ -1,0 +1,13 @@
+question_number,question,answer,calculation_or_query,validation_note
+1,Total delivered orders after cleaning,316981,COUNT(*) from cleaned_orders.csv after Phase 2 filtering.,All rows are DELIVERED and non-test.
+2,"Net GMV by city since launch, ranked",Bengaluru: 32123771.74; Mumbai: 29164027.49; Gurugram: 17017372.66; Hyderabad: 16815852.52,Delivered GMV grouped by normalized_city plus linked negative refund GMV attributed to the original order's city.,Ranks use descending net_gmv.
+3,Night-order share since launch,16.8904%,Night post-launch order count / all post-launch delivered orders × 100.,Night is 00:00 inclusive to 04:00 exclusive.
+4,Night and day AOV,Night: 475.08; Day: 575.30,SUM(gmv) / delivered order count for night and day.,"AOV uses GMV, not net GMV."
+5,Night and day on-time percentage,Night: 80.3122%; Day: 66.5840%,"delivered_minutes <= promised_minutes, grouped by night/day.",No missing delivered_minutes imputation.
+6,Night and day contribution margin per order,Night: -21.52; Day: 97.17,Total CM / order count. Total CM = net revenue - rider cost - packaging - night store cost. Night fixed cost uses the complete enabled store × calendar-night grid.,Night total CM: -631513.43; Day total CM: 14030313.76
+7,City with most negative night CM per order,Hyderabad (-52.14),City night total CM / city night order count; fixed cost allocated to the city's enabled store-nights.,Lowest night CM per order.
+8,Night repeat rate,85.7159%,Customers with >=2 post-launch night orders / customers with >=1 post-launch night order × 100.,7687 of 8968.
+9,Night and day refund rates,Night: 2.7188%; Day: 1.8104%,"Absolute linked refund GMV / delivered GMV, grouped by the original order's night/day classification.",Refunds are attributed to original order context.
+10,Duplicate order rows removed,Exact duplicates: 1133; Repeated-ID extras after exact dedup: 2569; Total: 3702,Exact duplicate count from raw rows; repeated-ID extras counted after removing exact duplicates; totals do not overlap.,Repeated order IDs: 3702.
+11,Raw rows stamped in UTC,102224,COUNT(*) from raw orders.csv where created_at ends with Z.,Counted directly; not hardcoded.
+12,"Experiment averages, lift, and Welch test",Treatment: 0.746706; Control: 0.650129; Lift: 14.8550%; p-value: 1.66097504932e-10,User-level night-order count for every assigned customer; Welch t-test on treatment/control user arrays.,Treatment users: 21098; Control users: 20902.
