@@ -10,7 +10,6 @@ The project follows a phased workflow:
 2. Clean and validate the raw data.
 3. Calculate the 12 business answers.
 4. Present the results in an interactive dashboard.
-
 ---
 
 ## Business Problem
@@ -67,6 +66,14 @@ Raw files are treated as immutable inputs.
 
 ---
 
+## Dataset Access
+
+The competition dataset is not included in this public GitHub repository. Users must obtain it from the official competition source and place the original files in `data/raw/`.
+
+Raw, processed, and aggregated data are excluded from GitHub for privacy.
+
+---
+
 ## Technologies Used
 
 - **Python 3.15.3**
@@ -81,7 +88,7 @@ Raw files are treated as immutable inputs.
 - **Matplotlib and Seaborn** for supporting analytics workflows
 - **Jupyter** for notebook-based exploration
 
-The current `requirements.txt` contains the core analysis libraries. Streamlit and Plotly are used by the dashboard but are not listed in that file, so install them separately when setting up the dashboard environment.
+Streamlit and Plotly are included in `requirements.txt`.
 
 ---
 
@@ -458,19 +465,11 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install core requirements
+### 3. Install requirements
 
 ```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-### 4. Install dashboard dependencies
-
-The current `requirements.txt` does not list Streamlit or Plotly, so install them separately:
-
-```powershell
-python -m pip install streamlit plotly
 ```
 
 ---

@@ -6,3 +6,6 @@ matplotlib
 seaborn
 jupyter
 openpyxl
+
+streamlit
+plotly
