@@ -70,7 +70,7 @@ Raw files are treated as immutable inputs.
 
 The competition dataset is not included in this public GitHub repository. Users must obtain it from the official competition source and place the original files in `data/raw/`.
 
-Raw, processed, and aggregated data are excluded from GitHub for privacy.
+Raw source data and detailed processed and aggregated datasets are excluded from GitHub for privacy. Selected summary reports and the final answer table are included.
 
 ---
 
