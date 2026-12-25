@@ -449,7 +449,7 @@ cd C:\Users\ketha\Desktop\Zippto-Night-Owl
 ### 1. Create a virtual environment
 
 ```powershell
-py -3.15 -m venv .venv
+python -m venv .venv
 ```
 
 ### 2. Activate the virtual environment
