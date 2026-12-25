@@ -1,0 +1,3 @@
+experiment_group,assigned_user_count,minimum_night_orders,q1_night_orders,median_night_orders,q3_night_orders,maximum_night_orders,lower_fence,upper_fence,mean_night_orders,std_night_orders
+control,20902,0,0.0,0.0,0.0,11,0.0,0.0,0.6501291742416994,1.4578654724839815
+free_delivery,21098,0,0.0,0.0,0.0,11,0.0,0.0,0.74670584889563,1.6345849170928042

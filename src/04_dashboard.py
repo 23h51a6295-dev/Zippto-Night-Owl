@@ -10,11 +10,7 @@ import streamlit as st
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-AGGREGATED_DIR = PROJECT_ROOT / "data" / "aggregated"
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-REPORTS_DIR = PROJECT_ROOT / "reports"
-
-LAUNCH_AT = pd.Timestamp("2026-09-28 00:00:00", tz="Asia/Kolkata")
+DEPLOY_DIR = PROJECT_ROOT / "data" / "deploy"
 
 
 @st.cache_data
@@ -39,7 +35,7 @@ def load_csv(path: Path, required_columns: list[str]) -> pd.DataFrame:
 
 
 def load_dashboard_data() -> dict[str, pd.DataFrame]:
-    """Load every dashboard source file."""
+    """Load every deployment-safe dashboard source file."""
     required_columns = {
         "night_day_comparison.csv": [
             "period",
@@ -85,10 +81,10 @@ def load_dashboard_data() -> dict[str, pd.DataFrame]:
             "absolute_refund_gmv",
             "refund_rate_percent",
         ],
-        "night_repeat_user_level.csv": [
-            "customer_id",
-            "night_order_count",
-            "is_repeat_customer",
+        "repeat_customer_summary.csv": [
+            "repeat_customer_count",
+            "one_time_customer_count",
+            "repeat_rate_percent",
         ],
         "experiment_results.csv": [
             "experiment_group",
@@ -99,19 +95,26 @@ def load_dashboard_data() -> dict[str, pd.DataFrame]:
             "welch_t_statistic",
             "welch_p_value",
         ],
-        "experiment_user_level.csv": [
-            "customer_id",
+        "experiment_distribution.csv": [
             "experiment_group",
-            "assigned_at",
-            "night_order_count",
+            "assigned_user_count",
+            "minimum_night_orders",
+            "q1_night_orders",
+            "median_night_orders",
+            "q3_night_orders",
+            "maximum_night_orders",
+            "lower_fence",
+            "upper_fence",
+            "mean_night_orders",
+            "std_night_orders",
         ],
-        "store_night_grid.csv": [
-            "store_id",
+        "store_night_cost_summary.csv": [
             "city",
-            "calendar_night",
-            "night_order_count",
-            "night_enabled",
+            "enabled_store_count",
+            "calendar_night_count",
+            "store_night_combination_count",
             "fixed_night_store_cost",
+            "zero_order_store_nights",
         ],
         "validation_results.csv": [
             "check_name",
@@ -119,15 +122,10 @@ def load_dashboard_data() -> dict[str, pd.DataFrame]:
             "failure_count",
             "details",
         ],
-        "cleaned_orders.csv": [
-            "order_id",
-            "customer_id",
-            "store_id",
+        "hourly_night_orders.csv": [
             "city",
-            "created_at_ist",
-            "status",
-            "is_test",
-            "normalized_city",
+            "hour",
+            "order_count",
         ],
         "answer_table.csv": [
             "question_number",
@@ -139,17 +137,17 @@ def load_dashboard_data() -> dict[str, pd.DataFrame]:
     }
 
     paths = {
-        "night_day": AGGREGATED_DIR / "night_day_comparison.csv",
-        "city_profitability": AGGREGATED_DIR / "city_profitability.csv",
-        "city_net_gmv": AGGREGATED_DIR / "city_net_gmv.csv",
-        "refund_analysis": AGGREGATED_DIR / "refund_analysis.csv",
-        "repeat_user_level": AGGREGATED_DIR / "night_repeat_user_level.csv",
-        "experiment_results": AGGREGATED_DIR / "experiment_results.csv",
-        "experiment_user_level": AGGREGATED_DIR / "experiment_user_level.csv",
-        "store_night_grid": AGGREGATED_DIR / "store_night_grid.csv",
-        "validation": AGGREGATED_DIR / "validation_results.csv",
-        "cleaned_orders": PROCESSED_DIR / "cleaned_orders.csv",
-        "answer_table": REPORTS_DIR / "answer_table.csv",
+        "night_day": DEPLOY_DIR / "night_day_comparison.csv",
+        "city_profitability": DEPLOY_DIR / "city_profitability.csv",
+        "city_net_gmv": DEPLOY_DIR / "city_net_gmv.csv",
+        "refund_analysis": DEPLOY_DIR / "refund_analysis.csv",
+        "repeat_summary": DEPLOY_DIR / "repeat_customer_summary.csv",
+        "experiment_results": DEPLOY_DIR / "experiment_results.csv",
+        "experiment_distribution": DEPLOY_DIR / "experiment_distribution.csv",
+        "store_night_summary": DEPLOY_DIR / "store_night_cost_summary.csv",
+        "validation": DEPLOY_DIR / "validation_results.csv",
+        "hourly_night_orders": DEPLOY_DIR / "hourly_night_orders.csv",
+        "answer_table": DEPLOY_DIR / "answer_table.csv",
     }
 
     loaded: dict[str, pd.DataFrame] = {}
@@ -224,7 +222,11 @@ def prepare_data(data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             "absolute_refund_gmv",
             "refund_rate_percent",
         ],
-        "repeat_user_level": ["night_order_count"],
+        "repeat_summary": [
+            "repeat_customer_count",
+            "one_time_customer_count",
+            "repeat_rate_percent",
+        ],
         "experiment_results": [
             "assigned_user_count",
             "night_order_count",
@@ -233,11 +235,26 @@ def prepare_data(data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             "welch_t_statistic",
             "welch_p_value",
         ],
-        "experiment_user_level": ["night_order_count"],
-        "store_night_grid": [
-            "night_order_count",
-            "fixed_night_store_cost",
+        "experiment_distribution": [
+            "assigned_user_count",
+            "minimum_night_orders",
+            "q1_night_orders",
+            "median_night_orders",
+            "q3_night_orders",
+            "maximum_night_orders",
+            "lower_fence",
+            "upper_fence",
+            "mean_night_orders",
+            "std_night_orders",
         ],
+        "store_night_summary": [
+            "enabled_store_count",
+            "calendar_night_count",
+            "store_night_combination_count",
+            "fixed_night_store_cost",
+            "zero_order_store_nights",
+        ],
+        "hourly_night_orders": ["hour", "order_count"],
         "validation": ["failure_count"],
     }
 
@@ -247,44 +264,6 @@ def prepare_data(data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             columns,
             key,
         )
-
-    repeat_flags = (
-        prepared["repeat_user_level"]["is_repeat_customer"]
-        .astype(str)
-        .str.lower()
-    )
-    valid_repeat_flags = repeat_flags.isin(["true", "false"])
-    if not valid_repeat_flags.all():
-        invalid_count = int((~valid_repeat_flags).sum())
-        raise ValueError(
-            "night_repeat_user_level.csv has "
-            f"{invalid_count} invalid repeat flags."
-        )
-    prepared["repeat_user_level"]["is_repeat_customer"] = (
-        repeat_flags.eq("true")
-    )
-
-    cleaned = prepared["cleaned_orders"].copy()
-    cleaned["created_at_ist_parsed"] = pd.to_datetime(
-        cleaned["created_at_ist"],
-        format="mixed",
-        errors="coerce",
-        utc=True,
-    ).dt.tz_convert("Asia/Kolkata")
-    invalid_timestamp_count = int(
-        cleaned["created_at_ist_parsed"].isna().sum()
-    )
-    if invalid_timestamp_count:
-        raise ValueError(
-            f"cleaned_orders.csv has {invalid_timestamp_count} invalid "
-            "created_at_ist values."
-        )
-    cleaned["ist_hour"] = cleaned["created_at_ist_parsed"].dt.hour
-    cleaned["is_night"] = cleaned["ist_hour"].lt(4)
-    cleaned["is_since_launch"] = cleaned[
-        "created_at_ist_parsed"
-    ].ge(LAUNCH_AT)
-    prepared["cleaned_orders"] = cleaned
 
     if not prepared["night_day"]["period"].isin(["Night", "Day"]).all():
         raise ValueError(
@@ -406,10 +385,8 @@ def render_kpis(data: dict[str, pd.DataFrame]) -> None:
     refund = data["refund_analysis"].loc[
         data["refund_analysis"]["period"].eq("Night")
     ].iloc[0]
-    repeat = data["repeat_user_level"]
-    repeat_rate = (
-        repeat["is_repeat_customer"].mean() * 100.0
-    )
+    repeat = data["repeat_summary"].iloc[0]
+    repeat_rate = repeat["repeat_rate_percent"]
     total_orders = night_day["order_count"].sum()
     night_share = night["order_count"] / total_orders * 100.0
 
@@ -647,27 +624,21 @@ def render_hourly_chart(
     data: dict[str, pd.DataFrame],
     selected_cities: list[str],
 ) -> None:
-    """Derive post-launch night order volume by IST hour."""
-    cleaned = data["cleaned_orders"].copy()
-    cleaned = cleaned.loc[
-        cleaned["is_since_launch"]
-        & cleaned["is_night"]
-    ]
+    """Render post-launch night order volume by IST hour."""
+    summary = data["hourly_night_orders"].copy()
     if selected_cities:
-        cleaned = cleaned.loc[
-            cleaned["normalized_city"].isin(selected_cities)
-        ]
+        summary = summary.loc[summary["city"].isin(selected_cities)]
 
     hourly = (
-        cleaned.groupby("ist_hour")
-        .size()
-        .rename("order_count")
+        summary.groupby("hour", as_index=False)["order_count"]
+        .sum()
+        .rename(columns={"hour": "ist_hour"})
+    )
+    hourly = (
+        hourly.set_index("ist_hour")
+        .reindex(range(4), fill_value=0)
         .reset_index()
     )
-    hourly = hourly.set_index("ist_hour").reindex(
-        range(4),
-        fill_value=0,
-    ).reset_index()
     hourly["hour_label"] = hourly["ist_hour"].apply(
         lambda hour: f"{int(hour):02d}:00"
     )
@@ -729,10 +700,10 @@ def render_refund_chart(
 
 def render_repeat_section(data: dict[str, pd.DataFrame]) -> None:
     """Render repeat-customer summary and distribution."""
-    repeat = data["repeat_user_level"]
-    repeat_count = int(repeat["is_repeat_customer"].sum())
-    one_time_count = len(repeat) - repeat_count
-    repeat_rate = repeat_count / len(repeat) * 100.0
+    repeat = data["repeat_summary"].iloc[0]
+    repeat_count = int(repeat["repeat_customer_count"])
+    one_time_count = int(repeat["one_time_customer_count"])
+    repeat_rate = float(repeat["repeat_rate_percent"])
 
     metric_row(
         [
@@ -782,7 +753,7 @@ def render_repeat_section(data: dict[str, pd.DataFrame]) -> None:
 def render_experiment_section(data: dict[str, pd.DataFrame]) -> None:
     """Render experiment averages, lift, p-value, and user distribution."""
     results = data["experiment_results"].copy()
-    user_level = data["experiment_user_level"].copy()
+    distribution = data["experiment_distribution"].copy()
 
     treatment = results.loc[
         results["experiment_group"].eq("free_delivery")
@@ -845,23 +816,39 @@ def render_experiment_section(data: dict[str, pd.DataFrame]) -> None:
     apply_plot_theme(fig, "Experiment average by group", height=380)
     chart_columns[0].plotly_chart(fig, use_container_width=True)
 
-    fig_dist = px.box(
-        user_level,
-        x="experiment_group",
-        y="night_order_count",
-        color="experiment_group",
-        points=False,
-        color_discrete_map={
-            "free_delivery": "#3155D9",
-            "control": "#94A3B8",
-        },
-    )
-    fig_dist.update_traces(
-        hovertemplate="<b>%{x}</b><br>Night orders/user: %{y}<extra></extra>"
-    )
+    fig_dist = go.Figure()
+    group_colors = {
+        "free_delivery": "#3155D9",
+        "control": "#94A3B8",
+    }
+    for group in ["free_delivery", "control"]:
+        row = distribution.loc[
+            distribution["experiment_group"].eq(group)
+        ].iloc[0]
+        fig_dist.add_trace(
+            go.Box(
+                x=[group],
+                q1=[row["q1_night_orders"]],
+                median=[row["median_night_orders"]],
+                q3=[row["q3_night_orders"]],
+                lowerfence=[row["lower_fence"]],
+                upperfence=[row["upper_fence"]],
+                mean=[row["mean_night_orders"]],
+                sd=[row["std_night_orders"]],
+                name=group,
+                marker_color=group_colors[group],
+                boxpoints=False,
+                hovertemplate=(
+                    "<b>%{x}</b><br>"
+                    "Median: %{median}<br>"
+                    "Q1: %{q1}<br>"
+                    "Q3: %{q3}<extra></extra>"
+                ),
+            )
+        )
     fig_dist.update_yaxes(title_text="Night orders per user")
     fig_dist.update_xaxes(title_text="")
-    fig_dist.update_layout(height=380)
+    fig_dist.update_layout(height=380, boxmode="group")
     apply_plot_theme(
         fig_dist,
         "User-level night-order distribution",
@@ -875,23 +862,26 @@ def render_store_night_section(
     selected_cities: list[str],
 ) -> None:
     """Render store-night fixed-cost summary."""
-    grid = data["store_night_grid"].copy()
+    grid = data["store_night_summary"].copy()
     if selected_cities:
         grid = grid.loc[grid["city"].isin(selected_cities)]
     if grid.empty:
         st.warning("No store-night rows match the selected city filter.")
         return
 
-    store_count = grid["store_id"].nunique()
-    night_count = grid["calendar_night"].nunique()
+    store_count = int(grid["enabled_store_count"].sum())
+    night_count = int(grid["calendar_night_count"].max())
     fixed_cost = grid["fixed_night_store_cost"].sum()
-    zero_order_nights = int(grid["night_order_count"].eq(0).sum())
+    zero_order_nights = int(grid["zero_order_store_nights"].sum())
+    combination_count = int(
+        grid["store_night_combination_count"].sum()
+    )
 
     metric_row(
         [
             (
                 "Store-night combinations",
-                f"{len(grid):,}",
+                f"{combination_count:,}",
                 "Complete enabled store × calendar-night grid.",
             ),
             (
@@ -910,10 +900,8 @@ def render_store_night_section(
         f"{store_count} enabled stores × {night_count} calendar nights."
     )
 
-    city_cost = (
-        grid.groupby("city", as_index=False)["fixed_night_store_cost"]
-        .sum()
-        .sort_values("fixed_night_store_cost")
+    city_cost = grid[["city", "fixed_night_store_cost"]].sort_values(
+        "fixed_night_store_cost"
     )
     fig = px.bar(
         city_cost,
@@ -1201,8 +1189,7 @@ def main() -> None:
 
     st.sidebar.markdown("---")
     st.sidebar.caption(
-        "All values load from Phase 3 aggregated files or "
-        "Phase 2 processed data."
+        "All values load from deployment-safe files."
     )
 
     section_header(

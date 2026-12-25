@@ -36,3 +36,17 @@ Thumbs.db
 
 data/processed/
 data/aggregated/
+
+# Deployment-safe public data
+data/deploy/*
+!data/deploy/night_day_comparison.csv
+!data/deploy/city_profitability.csv
+!data/deploy/city_net_gmv.csv
+!data/deploy/refund_analysis.csv
+!data/deploy/repeat_customer_summary.csv
+!data/deploy/experiment_results.csv
+!data/deploy/experiment_distribution.csv
+!data/deploy/store_night_cost_summary.csv
+!data/deploy/validation_results.csv
+!data/deploy/hourly_night_orders.csv
+!data/deploy/answer_table.csv

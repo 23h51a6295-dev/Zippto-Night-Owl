@@ -1,0 +1,17 @@
+city,hour,order_count
+Bengaluru,0,4223
+Bengaluru,1,3025
+Bengaluru,2,1807
+Bengaluru,3,1015
+Gurugram,0,2118
+Gurugram,1,1589
+Gurugram,2,967
+Gurugram,3,565
+Hyderabad,0,2133
+Hyderabad,1,1476
+Hyderabad,2,932
+Hyderabad,3,520
+Mumbai,0,3807
+Mumbai,1,2706
+Mumbai,2,1597
+Mumbai,3,863

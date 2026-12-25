@@ -1,0 +1,5 @@
+city,enabled_store_count,calendar_night_count,store_night_combination_count,fixed_night_store_cost,zero_order_store_nights
+Bengaluru,4,56,224,515200.0,0
+Gurugram,4,56,224,515200.0,0
+Hyderabad,4,56,224,515200.0,0
+Mumbai,4,56,224,515200.0,0

@@ -1,0 +1,16 @@
+check_name,status,failure_count,details
+raw_file_integrity,PASS,0,Raw file hashes unchanged during analysis.
+cleaned_status,PASS,0,All cleaned rows are DELIVERED.
+test_orders,PASS,0,No test orders remain.
+unique_order_id,PASS,0,Order IDs are unique.
+refund_status_and_suffix,PASS,0,Refund status and -R suffix are valid.
+refund_original_links,PASS,0,Every refund links to a delivered original order.
+missing_rider_costs,PASS,0,Every post-launch order has an hour mapping.
+store_night_grid_complete,PASS,0,Grid contains every enabled store × calendar night.
+zero_order_store_nights,INFO,0,Zero-order store-nights are retained in the grid.
+night_day_reconciliation,PASS,0,Night + day counts equal delivered post-launch rows.
+night_orders_from_disabled_stores,PASS,0,Night orders from stores not marked night_enabled.
+experiment_assignment_reconciliation,PASS,0,Assignment rows and unique assigned customers reconcile.
+utc_raw_rows,INFO,102224,UTC-stamped raw rows counted directly.
+rider_cost_mapping_hours,PASS,0,All 24 rider-cost hours are present.
+grid_fixed_cost_total,INFO,2060800,Total fixed night-store cost from the complete grid.

@@ -1,0 +1,3 @@
+period,delivered_order_count,delivered_gmv,refund_count,refund_gmv,absolute_refund_gmv,refund_rate_percent
+Night,29343,13940154.26,1357,-378998.28,378998.28,2.718752410706824
+Day,144383,83063651.18,4320,-1503782.75,1503782.75,1.8103980846462953
